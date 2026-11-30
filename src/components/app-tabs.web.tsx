@@ -20,9 +20,9 @@ export default function AppTabs() {
   );
 }
 
-function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+function TabButton({ children, isFocused, onPress }: TabTriggerSlotProps) {
   return (
-    <Pressable {...props} style={styles.button}>
+    <Pressable onPress={onPress} accessibilityRole="tab" style={styles.button}>
       <View style={[styles.label, isFocused && styles.labelActive]}>
         <Text style={[styles.text, isFocused && styles.textActive]}>{children}</Text>
       </View>
