@@ -22,6 +22,18 @@ A campus-essentials browsing app built with Expo, Expo Router and TypeScript.
 | --- | --- |
 | ![Home grid](docs/screenshots/a2-home.png) | ![Search preview](docs/screenshots/a2-search.png) |
 
+## Assignment 3: Category navigation
+
+- `src/app/_layout.tsx` is a root `Stack`; `(tabs)/_layout.tsx` keeps the native Home/Explore tabs.
+- One dynamic route, `src/app/category/[id].tsx`, serves every category.
+- Home calls `router.push({ pathname: '/category/[id]', params: { id: category.id } })` inside the card's press callback.
+- The screen reads `id` with typed `useLocalSearchParams<{ id: string }>()` and uses `categories.find(...)`.
+- The header title is `category?.name ?? 'Category'`; `/category/999` shows "Category not found" and a button back to Home.
+
+| Category detail | Invalid id |
+| --- | --- |
+| ![Category](docs/screenshots/a3-category.png) | ![Not found](docs/screenshots/a3-notfound.png) |
+
 ## Run
 
 ```bash
