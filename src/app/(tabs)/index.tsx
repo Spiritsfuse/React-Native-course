@@ -1,9 +1,21 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { Fonts, Palette, Spacing } from '@/constants/theme';
+import { categories, type Category } from '@/data/categories';
+import { showAlert } from '@/utils/show-alert';
 
 export default function HomeScreen() {
+  // Controlled search input: the TextInput always shows searchQuery.
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const handleCategoryPress = (category: Category) => {
+    showAlert(category.name, `The ${category.name} shelf opens in the next update.`);
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       {/* HEADER: notebook page top with a red margin line */}
@@ -34,7 +46,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* SEARCH: uncontrolled in A1 */}
+      {/* SEARCH: controlled with useState */}
       <View style={styles.searchSection}>
         <View style={styles.searchBox}>
           <Text style={styles.searchIcon}>✎</Text>
@@ -42,13 +54,39 @@ export default function HomeScreen() {
             style={styles.searchInput}
             placeholder="Search notebooks, pens, Maggi, bottles..."
             placeholderTextColor={Palette.inkFaint}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="search"
             accessibilityLabel="Search campus essentials"
           />
+          {searchQuery.length > 0 && (
+            <Pressable
+              onPress={() => setSearchQuery('')}
+              style={styles.clearButton}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={styles.clearText}>CLEAR</Text>
+            </Pressable>
+          )}
         </View>
+
+        {trimmedQuery.length > 0 && (
+          <View style={styles.previewRow}>
+            <Text style={styles.previewLabel}>Searching for:</Text>
+            <Text style={styles.previewQuery} numberOfLines={1}>
+              {trimmedQuery}
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* SCROLLABLE CONTENT */}
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled">
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionNumber}>01</Text>
           <Text style={styles.sectionTitle}>Shop by Category</Text>
@@ -58,10 +96,19 @@ export default function HomeScreen() {
           stationery, snacks, study gear, bottles and room essentials, all from the campus store.
         </Text>
 
+        {/* Two-column grid built from the categories array */}
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <View key={category.id} style={styles.gridCell}>
+              <CategoryCard category={category} onPress={handleCategoryPress} />
+            </View>
+          ))}
+        </View>
+
         <View style={styles.noteCard}>
           <Text style={styles.noteTitle}>Note to self</Text>
           <Text style={styles.noteBody}>
-            Category shelves are being stocked. Check back after the next lecture!
+            {categories.length} shelves are stocked this semester. Tap any card to look inside.
           </Text>
         </View>
       </ScrollView>
@@ -198,6 +245,40 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: Palette.ink,
     paddingVertical: 0,
+    outlineWidth: 0,
+  },
+  clearButton: {
+    marginLeft: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: 4,
+    backgroundColor: Palette.ink,
+  },
+  clearText: {
+    fontFamily: Fonts.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1,
+    color: Palette.paper,
+  },
+  previewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: Spacing.sm,
+  },
+  previewLabel: {
+    fontFamily: Fonts.mono,
+    fontSize: 12,
+    color: Palette.inkSoft,
+    marginRight: Spacing.xs,
+  },
+  previewQuery: {
+    flexShrink: 1,
+    fontSize: 14,
+    fontWeight: '700',
+    color: Palette.ink,
+    backgroundColor: Palette.highlighter,
+    paddingHorizontal: Spacing.xs,
   },
 
   // CONTENT
@@ -231,6 +312,17 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: Palette.inkSoft,
     marginTop: Spacing.sm,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: Spacing.lg,
+    marginHorizontal: -Spacing.sm / 2,
+  },
+  gridCell: {
+    width: '50%',
+    paddingHorizontal: Spacing.sm / 2,
+    paddingBottom: Spacing.md,
   },
   noteCard: {
     marginTop: Spacing.xl,
