@@ -1,17 +1,25 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { Fonts, Palette, Spacing } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { products, type Product } from '@/data/products';
+import { showAlert } from '@/utils/show-alert';
 
 export default function CategoryScreen() {
   const router = useRouter();
   // Typed route param: /category/stationery -> id === 'stationery'
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  // find returns one Category, or undefined for an unknown id.
+  // find -> one category (or undefined); filter -> every product on that shelf.
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const handleAdd = (product: Product) => {
+    showAlert('Cart coming soon', `${product.name} (${product.quantity}) will be addable once the cart is ready.`);
+  };
 
   const goBack = () => {
     if (router.canGoBack()) {
@@ -26,14 +34,25 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View style={styles.content}>
-          <Image source={{ uri: category.image }} style={styles.banner} resizeMode="cover" />
+        <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.kicker}>SHELF · {category.id.toUpperCase()}</Text>
           <Text style={styles.title}>{category.name}</Text>
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>Products coming next. The shelf is being stocked.</Text>
+          <Text style={styles.count}>
+            {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'} on this shelf
+          </Text>
+
+          {categoryProducts.length === 0 && (
+            <Text style={styles.emptyText}>Nothing on this shelf yet.</Text>
+          )}
+
+          <View style={styles.grid}>
+            {categoryProducts.map((product) => (
+              <View key={product.id} style={styles.gridCell}>
+                <ProductCard product={product} onAdd={handleAdd} />
+              </View>
+            ))}
           </View>
-        </View>
+        </ScrollView>
       ) : (
         <View style={styles.notFound}>
           <Text style={styles.notFoundCode}>?</Text>
@@ -56,22 +75,14 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.paper,
   },
   content: {
-    padding: Spacing.xl,
-  },
-  banner: {
-    width: '100%',
-    height: 160,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: Palette.ink,
-    backgroundColor: Palette.paperDeep,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xxl,
   },
   kicker: {
     fontFamily: Fonts.mono,
     fontSize: 11,
     letterSpacing: 2,
     color: Palette.margin,
-    marginTop: Spacing.lg,
   },
   title: {
     fontFamily: Fonts.serif,
@@ -80,17 +91,26 @@ const styles = StyleSheet.create({
     color: Palette.ink,
     marginTop: Spacing.xs,
   },
-  placeholder: {
-    marginTop: Spacing.lg,
-    padding: Spacing.lg,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: Palette.inkFaint,
-    borderRadius: 8,
+  count: {
+    fontFamily: Fonts.mono,
+    fontSize: 12,
+    color: Palette.inkSoft,
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.lg,
   },
-  placeholderText: {
+  emptyText: {
     fontSize: 15,
     color: Palette.inkSoft,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -Spacing.xs,
+  },
+  gridCell: {
+    width: '50%',
+    paddingHorizontal: Spacing.xs,
+    paddingBottom: Spacing.md,
   },
   notFound: {
     flex: 1,
