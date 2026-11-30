@@ -34,6 +34,18 @@ A campus-essentials browsing app built with Expo, Expo Router and TypeScript.
 | --- | --- |
 | ![Category](docs/screenshots/a3-category.png) | ![Not found](docs/screenshots/a3-notfound.png) |
 
+## Assignment 4: Product data and reusable cards
+
+- `src/data/products.ts` exports the `Product` type `{ id, categoryId, name, price, quantity, image }` and 16 products across 5 categories (2 to 4 each).
+- Every `categoryId` matches a real `Category.id`; `price` is a number and the UI adds the ₹ sign.
+- `src/components/ProductCard.tsx` takes `product: Product` and `onAdd: (product: Product) => void`. It shows the image, a name of at most 2 lines, the pack size, the price and an ADD button.
+- The category screen uses `products.filter(product => product.categoryId === id)` and renders cards with `ScrollView` + `map`, keyed by `product.id`.
+- ADD only shows a product-specific "Cart coming soon" alert. There is no cart state, counter or storage.
+
+| Snacks & Drinks | Study Gear |
+| --- | --- |
+| ![Snacks](docs/screenshots/a4-snacks.png) | ![Study gear](docs/screenshots/a4-study.png) |
+
 ## Run
 
 ```bash
