@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -5,15 +6,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import CategoryCard from '@/components/CategoryCard';
 import { Fonts, Palette, Spacing } from '@/constants/theme';
 import { categories, type Category } from '@/data/categories';
-import { showAlert } from '@/utils/show-alert';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   // Controlled search input: the TextInput always shows searchQuery.
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
   const handleCategoryPress = (category: Category) => {
-    showAlert(category.name, `The ${category.name} shelf opens in the next update.`);
+    // Navigation happens inside the press callback, so it only runs on a tap.
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   };
 
   return (
@@ -108,7 +111,7 @@ export default function HomeScreen() {
         <View style={styles.noteCard}>
           <Text style={styles.noteTitle}>Note to self</Text>
           <Text style={styles.noteBody}>
-            {categories.length} shelves are stocked this semester. Tap any card to look inside.
+            {categories.length} shelves are stocked this semester. Tap a card to open its shelf.
           </Text>
         </View>
       </ScrollView>
